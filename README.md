@@ -17,25 +17,20 @@ A powerful Streamlit application that uses AI to generate engaging and effective
 
 ### Prerequisites
 
-- Python 3.8 or higher
+- Python 3.8 or higher (or Docker)
 - OpenAI API key
 
-### Installation
+### Installation Options
 
-1. **Clone or download this repository**
+#### Option 1: Docker (Recommended)
+
+1. **Clone the repository**
    ```bash
-   git clone <repository-url>
-   cd AiEmail
+   git clone https://github.com/yourusername/ai-email-subject-generator.git
+   cd ai-email-subject-generator
    ```
 
-2. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Set up your OpenAI API key**
-   
-   **Option A: Using .env file (Recommended)**
+2. **Set up environment variables**
    ```bash
    # Copy the example file
    cp env_example.txt .env
@@ -43,16 +38,49 @@ A powerful Streamlit application that uses AI to generate engaging and effective
    # Edit .env and add your API key
    OPENAI_API_KEY=your_actual_api_key_here
    ```
-   
-   **Option B: Enter in the app**
-   - Run the app and enter your API key in the sidebar
 
-4. **Run the application**
+3. **Run with Docker Compose**
+   ```bash
+   docker-compose up --build
+   ```
+
+4. **Access the application**
+   - Open your browser to `http://localhost:8501`
+
+#### Option 2: Local Python Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/yourusername/ai-email-subject-generator.git
+   cd ai-email-subject-generator
+   ```
+
+2. **Create virtual environment**
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
+
+3. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Set up your OpenAI API key**
+   ```bash
+   # Copy the example file
+   cp env_example.txt .env
+   
+   # Edit .env and add your API key
+   OPENAI_API_KEY=your_actual_api_key_here
+   ```
+
+5. **Run the application**
    ```bash
    streamlit run app.py
    ```
 
-5. **Open your browser**
+6. **Open your browser**
    - The app will automatically open at `http://localhost:8501`
 
 ## 📖 How to Use
@@ -162,6 +190,29 @@ AiEmail/
 streamlit run app.py
 ```
 
+### Docker Deployment
+
+#### Using Docker Compose (Recommended)
+```bash
+# Build and run
+docker-compose up --build
+
+# Run in background
+docker-compose up -d --build
+
+# Stop the application
+docker-compose down
+```
+
+#### Using Docker directly
+```bash
+# Build the image
+docker build -t ai-email-generator .
+
+# Run the container
+docker run -p 8501:8501 --env-file .env ai-email-generator
+```
+
 ### Production Deployment
 
 #### Streamlit Cloud
@@ -178,19 +229,59 @@ streamlit run app.py
 2. Add your environment variables in Heroku dashboard
 3. Deploy using Heroku CLI or GitHub integration
 
-#### Docker
-```dockerfile
-FROM python:3.9-slim
+#### Docker Production
+```bash
+# Build production image
+docker build -t ai-email-generator:latest .
 
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+# Run with production settings
+docker run -d \
+  --name ai-email-generator \
+  -p 8501:8501 \
+  --env-file .env \
+  --restart unless-stopped \
+  ai-email-generator:latest
+```
 
-COPY . .
-
-EXPOSE 8501
-
-CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+#### Kubernetes
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-email-generator
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ai-email-generator
+  template:
+    metadata:
+      labels:
+        app: ai-email-generator
+    spec:
+      containers:
+      - name: ai-email-generator
+        image: ai-email-generator:latest
+        ports:
+        - containerPort: 8501
+        env:
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: openai-secret
+              key: api-key
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-email-generator-service
+spec:
+  selector:
+    app: ai-email-generator
+  ports:
+  - port: 80
+    targetPort: 8501
+  type: LoadBalancer
 ```
 
 ## 🤝 Contributing
@@ -228,3 +319,4 @@ If you encounter any issues:
 **Made with ❤️ using Streamlit and OpenAI**
 
 *Transform your email marketing with AI-powered subject lines!*
+
